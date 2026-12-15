@@ -53,7 +53,7 @@ export function SimpleMDX({ source }: MDXProps) {
               href={linkUrl}
               target='_blank'
               rel='noopener noreferrer'
-              className='text-blue-600 hover:underline'
+              className='text-ink hover:underline'
             >
               {linkText}
             </a>

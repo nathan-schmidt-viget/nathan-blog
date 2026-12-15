@@ -29,7 +29,7 @@ const links = [
 
 export default function Footer(): JSX.Element {
   return (
-    <footer className='bg-slate text-[#faf5e8]'>
+    <footer className='bg-slate text-ground'>
       <div className='max-w-5xl mx-auto px-6 py-12 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between'>
         <ul className='flex flex-wrap gap-x-8 gap-y-3 text-lg font-semibold'>
           {links.map(({ name, href }) => (

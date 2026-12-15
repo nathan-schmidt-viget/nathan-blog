@@ -1,0 +1,26 @@
+/*
+ * Design tokens. Each --color-* variable becomes a set of Tailwind classes:
+ * --color-ink gives you text-ink, bg-ink, border-ink and so on.
+ */
+@theme {
+  /* Surfaces */
+  --color-ground: #faf5e8; /* page background, and text on dark surfaces */
+  --color-panel: #fffdf7; /* cards and code blocks */
+  --color-slate: #38383a; /* footer, tree rings */
+  --color-line: #dcd6c8; /* borders and dividers */
+
+  /* Text */
+  --color-ink: #2c2c2e; /* body text, buttons, text on yellow */
+  --color-muted: #5d5c5a; /* dates and summaries */
+  --color-title: #1a1a1c; /* titles and nav on the sky */
+
+  /* Accent */
+  --color-aspen: #f0b63a;
+
+  /* Sky behind the mountains, top to horizon */
+  --color-sky-high: #86b5f0;
+  --color-sky: #bcd9f8;
+
+  --font-public-sans: var(--font-public-sans), "Public Sans", sans-serif;
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}

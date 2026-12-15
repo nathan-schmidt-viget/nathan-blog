@@ -96,7 +96,7 @@ export default function Blog({ params }) {
           <a
             href={post.metadata.url}
             target='_blank'
-            className='inline-block mt-2 px-5 py-2.5 rounded-sm font-semibold bg-ink text-ground hover:bg-aspen hover:text-[#2c2c2e] transition-colors duration-300 ease-glide focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
+            className='inline-block mt-2 px-5 py-2.5 rounded-sm font-semibold bg-ink text-ground hover:bg-aspen hover:text-ink transition-colors duration-300 ease-glide focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
             rel='noopener noreferrer'
           >
             View Article

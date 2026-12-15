@@ -28,7 +28,7 @@ export function Board({
           <span className='draw-underline'>{title}</span>
         </Heading>
         {tag && (
-          <p className='text-xs font-bold bg-aspen text-[#2c2c2e] px-2 py-1 rounded-sm'>
+          <p className='text-xs font-bold bg-aspen text-ink px-2 py-1 rounded-sm'>
             {tag}
           </p>
         )}
