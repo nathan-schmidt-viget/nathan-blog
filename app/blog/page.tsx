@@ -1,4 +1,5 @@
 import { BlogPosts } from "app/components/posts";
+import { PageHeader } from "app/components/page-header";
 
 export const metadata = {
   title: "Blog",
@@ -7,9 +8,11 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <section>
-      <h1 className='font-semibold text-2xl mb-8 tracking-tighter'>Blog</h1>
-      <BlogPosts />
-    </section>
+    <>
+      <PageHeader title='Blog' />
+      <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28'>
+        <BlogPosts />
+      </div>
+    </>
   );
 }

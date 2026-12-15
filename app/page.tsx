@@ -1,24 +1,32 @@
 import { BlogPosts } from "app/components/posts";
 import About from "app/components/about";
+import { Landscape } from "app/components/landscape";
 
 export default function Page(): JSX.Element {
   return (
-    <section className='flex flex-col gap-4'>
-      <div className='flex flex-col gap-2'>
-        <p className='text-sm text-neutral-600 dark:text-neutral-400'>
-          Senior Web Developer
-        </p>
-        <h1 className='text-5xl font-bold tracking-tighter font-stretch-extra-condensed'>
-          Nathan Schmidt
-        </h1>
+    <>
+      <div className='bg-gradient-to-b from-sky-high to-sky overflow-hidden'>
+        <div className='relative z-10 max-w-5xl mx-auto px-6 pt-12 sm:pt-16 pb-8 sm:pb-4'>
+          <h1 className='text-[clamp(3.25rem,11vw,8rem)] leading-[0.9] font-black tracking-tighter'>
+            Nathan Schmidt
+          </h1>
+          <p className='mt-4 text-xl sm:text-2xl font-medium'>
+            Senior Web Developer
+          </p>
+        </div>
+        <Landscape view='summit' />
       </div>
-      <div className='flex flex-col gap-2'>
-        <About />
+      <div className='max-w-5xl mx-auto px-6'>
+        <section className='max-w-3xl pt-8 pb-16 sm:pt-12 sm:pb-24 text-lg sm:text-xl leading-relaxed'>
+          <About />
+        </section>
+        <section className='pb-20 sm:pb-28'>
+          <h2 className='mb-8 text-4xl sm:text-5xl font-extrabold tracking-tighter'>
+            Blog
+          </h2>
+          <BlogPosts headingLevel='h3' />
+        </section>
       </div>
-      <div className='my-8'>
-        <BlogPosts />
-      </div>
-      <div className='my-8'>{/* <GithubRepos /> */}</div>
-    </section>
+    </>
   );
 }

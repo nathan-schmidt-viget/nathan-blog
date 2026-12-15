@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "app/components/mdx";
+import { PageHeader } from "app/components/page-header";
 import { formatDate, getProjects } from "../../utils/utils";
 import { baseUrl } from "app/sitemap";
 import Link from "next/link";
@@ -83,45 +84,42 @@ export default function Projects({ params }) {
           }),
         }}
       />
-      <h1 className='text-2xl font-semibold tracking-tighter title'>
-        {post.metadata.title}
-      </h1>
-      <div className='grid grid-cols-3 gap-3 items-start mt-2 mb-8 text-sm'>
-        <div className='flex flex-col col-span-2 gap-2 items-start'>
-          <p className='text-sm text-neutral-600 dark:text-neutral-400'>
-            {formatDate(post.metadata.publishedAt)}
-          </p>
-          <p className='text-sm text-neutral-600 dark:text-neutral-400 text-pretty'>
-            {post.metadata.summary}
-          </p>
-          <Link
-            href={post.metadata.url}
-            target='_blank'
-            className='inline-block px-2 py-1 text-center rounded-md transition-all duration-300 bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700'
-            rel='noopener noreferrer'
-          >
-            View Project
-          </Link>
-        </div>
-        <div className='flex flex-col col-span-1 gap-2'>
-          <p className='text-sm text-neutral-600 dark:text-neutral-400'>
-            {post.metadata.role}
-          </p>
-          {post.metadata.award && (
-            <p className='text-sm text-neutral-600 dark:text-neutral-400'>
-              {post.metadata.award}
+      <PageHeader title={post.metadata.title}>
+        <p className='mt-4 font-semibold'>
+          {formatDate(post.metadata.publishedAt)}
+        </p>
+      </PageHeader>
+      <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28'>
+        <div className='grid gap-10 md:grid-cols-[1fr_18rem] md:gap-16 items-start'>
+          <div className='flex flex-col items-start gap-4'>
+            <p className='text-xl sm:text-2xl leading-relaxed text-pretty'>
+              {post.metadata.summary}
             </p>
-          )}
-          <p className='text-sm text-neutral-600 dark:text-neutral-400'>
-            {post.metadata.tech}
-          </p>
+            <Link
+              href={post.metadata.url}
+              target='_blank'
+              className='inline-block mt-2 px-5 py-2.5 rounded-sm font-semibold bg-ink text-ground hover:bg-blaze transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blaze'
+              rel='noopener noreferrer'
+            >
+              View Project
+            </Link>
+          </div>
+          <div className='flex flex-col items-start gap-3 border-t-4 border-maple pt-4'>
+            <p className='text-lg font-bold'>{post.metadata.role}</p>
+            {post.metadata.award && (
+              <p className='text-xs font-bold bg-aspen text-[#12271f] px-2 py-1 rounded-sm'>
+                {post.metadata.award}
+              </p>
+            )}
+            <p className='text-muted'>{post.metadata.tech}</p>
+          </div>
         </div>
+        {post.content && (
+          <div className='prose max-w-3xl mt-12 border-t border-line pt-8 text-lg'>
+            <CustomMDX source={post.content} />
+          </div>
+        )}
       </div>
-      {post.content && (
-        <div className='py-8 prose border-y border-neutral-200 dark:border-neutral-800'>
-          <CustomMDX source={post.content} />
-        </div>
-      )}
     </section>
   );
 }

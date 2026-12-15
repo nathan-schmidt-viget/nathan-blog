@@ -1,3 +1,5 @@
+import { PageHeader } from "app/components/page-header";
+
 export default function Code() {
-  return <div>Code</div>;
+  return <PageHeader title='Code' />;
 }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "app/components/mdx";
+import { PageHeader } from "app/components/page-header";
 import { formatDate, getBlogPosts } from "app/utils/utils";
 import { baseUrl } from "app/sitemap";
 
@@ -82,30 +83,31 @@ export default function Blog({ params }) {
           }),
         }}
       />
-      <h1 className='title font-semibold text-2xl tracking-tighter'>
-        {post.metadata.title}
-      </h1>
-      <div className='flex flex-col items-start mt-2 gap-3 mb-8 text-sm'>
-        <p className='text-sm text-neutral-600 dark:text-neutral-400 text-xs uppercase font-bold'>
+      <PageHeader title={post.metadata.title}>
+        <p className='mt-4 font-semibold'>
           {formatDate(post.metadata.publishedAt)}
         </p>
-        <p className='text-sm text-neutral-600 dark:text-neutral-400'>
-          {post.metadata.summary}
-        </p>
-        <a
-          href={post.metadata.url}
-          target='_blank'
-          className='inline-block text-center bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 px-2 py-1 rounded-md hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-all duration-300'
-          rel='noopener noreferrer'
-        >
-          View Article
-        </a>
+      </PageHeader>
+      <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28'>
+        <div className='flex flex-col items-start gap-4 max-w-3xl'>
+          <p className='text-xl sm:text-2xl leading-relaxed text-pretty'>
+            {post.metadata.summary}
+          </p>
+          <a
+            href={post.metadata.url}
+            target='_blank'
+            className='inline-block mt-2 px-5 py-2.5 rounded-sm font-semibold bg-ink text-ground hover:bg-blaze transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blaze'
+            rel='noopener noreferrer'
+          >
+            View Article
+          </a>
+        </div>
+        {post.content && (
+          <article className='prose max-w-3xl mt-12 border-t border-line pt-8 text-lg'>
+            <CustomMDX source={post.content} />
+          </article>
+        )}
       </div>
-      {post.content && (
-        <article className='prose border-y border-neutral-200 dark:border-neutral-800 py-8'>
-          <CustomMDX source={post.content} />
-        </article>
-      )}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Board } from "./board";
 
 export default async function GithubRepos(): Promise<JSX.Element> {
   try {
@@ -24,34 +24,30 @@ export default async function GithubRepos(): Promise<JSX.Element> {
     const pinnedItems = data.user.pinnedItems.edges.map(({ node }) => node);
 
     return (
-      <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-8'>
         <div className='flex flex-wrap items-end gap-4'>
-          <h2 className='text-2xl font-bold tracking-tighter'>
+          <h2 className='text-4xl sm:text-5xl font-extrabold tracking-tighter'>
             GitHub Projects
           </h2>
-          <p className='text-sm text-neutral-500 dark:text-neutral-500'>
+          <p className='text-muted'>
             {data.user.contributionsCollection.contributionCalendar.totalContributions.toLocaleString()}{" "}
             contributions in the last year
           </p>
         </div>
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+        <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
           {pinnedItems.map((repo) => (
-            <Link
+            <Board
               key={repo.id}
               href={repo.url}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='py-3 px-4 border border-neutral-200 dark:border-neutral-800 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors'
+              title={repo.name}
+              headingLevel='h3'
+              external
             >
-              <div className='flex flex-col gap-2'>
-                <h3 className='font-semibold text-neutral-900 dark:text-neutral-100'>
-                  {repo.name}
-                </h3>
-                <div className='flex flex-wrap items-center gap-4 text-xs text-neutral-500 dark:text-neutral-500'>
+                <div className='flex flex-wrap items-center gap-4 text-sm'>
                   <ul className='flex flex-wrap items-center gap-x-2 gap-y-1'>
                     {repo.languages.edges.map(({ node }) => (
                       <li key={node.name}>
-                        <span className='text-xs'>{node.name}</span>
+                        {node.name}
                       </li>
                     ))}
                   </ul>
@@ -70,8 +66,7 @@ export default async function GithubRepos(): Promise<JSX.Element> {
                     </span>
                   )}
                 </div>
-              </div>
-            </Link>
+            </Board>
           ))}
         </div>
       </div>

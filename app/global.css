@@ -1,37 +1,97 @@
 @import "tailwindcss";
 
+/* Daylight on the Front Range. Night values are below. */
+:root {
+  color-scheme: light dark;
+
+  --ground: #f3f7f5;
+  --panel: #ffffff;
+  --ink: #12271f;
+  --muted: #40564d;
+  --line: #c9d7d0;
+  --blaze: #a83f16;
+
+  --sky-high: #6fa5ea;
+  --sky: #a6ccf6;
+
+  --walnut: #54341f;
+  --walnut-deep: #3e2514;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0d1917;
+    --panel: #14241f;
+    --ink: #e9f1ec;
+    --muted: #a5b8af;
+    --line: #2a3f37;
+    --blaze: #f0b63a;
+
+    --sky-high: #0c1a30;
+    --sky: #29496f;
+
+    --walnut: #3a2416;
+    --walnut-deep: #28170d;
+  }
+}
+
 @theme {
   --font-public-sans: var(--font-public-sans), "Public Sans", sans-serif;
 
-  --animate-bg-one: bg-one 6s ease-in-out infinite alternate;
-  @keyframes bg-one {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-blaze: var(--blaze);
 
-  --animate-bg-two: bg-two 6s ease-in-out infinite alternate 12s;
-  @keyframes bg-one {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
+  --color-sky-high: var(--sky-high);
+  --color-sky: var(--sky);
 
-  --animate-bg-three: bg-three 6s ease-in-out infinite alternate 24s;
-  @keyframes bg-three {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
+  --color-walnut: var(--walnut);
+  --color-walnut-deep: var(--walnut-deep);
+  --color-maple: #dcbc8c;
+  --color-aspen: #f0b63a;
+}
+
+/*
+ * Covers the frame with the panorama, leaving a margin on every side for the
+ * camera to move into. Centers on the high peaks where there's room to crop.
+ */
+.landscape {
+  container-type: size;
+}
+
+.landscape-photo {
+  --photo-width: max(107cqw, 474cqh);
+  position: absolute;
+  bottom: calc(var(--photo-width) * -0.0137);
+  left: clamp(
+    100cqw - var(--photo-width) * 0.97,
+    50cqw - var(--photo-width) * 0.6,
+    var(--photo-width) * -0.03
+  );
+  width: var(--photo-width);
+  max-width: none;
+  height: auto;
+}
+
+/* Moonlight */
+@media (prefers-color-scheme: dark) {
+  .landscape-photo,
+  .landscape-canvas {
+    filter: brightness(0.42) contrast(1.15) sepia(0.6) hue-rotate(170deg)
+      saturate(0.85);
   }
+}
+
+/* Box joint: alternating face grain and end grain, as seen on a drawer corner */
+.box-joint {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-maple) 0 14px,
+    var(--walnut) 14px 28px
+  );
 }
 
 html {
@@ -49,11 +109,11 @@ html {
 
 .prose {
   a {
-    @apply underline text-neutral-800 dark:text-neutral-200 transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 hover:decoration-neutral-600 dark:hover:decoration-neutral-200;
+    @apply underline font-medium text-ink transition-colors decoration-blaze decoration-2 underline-offset-4 hover:text-blaze;
   }
 
   .anchor:after {
-    @apply text-neutral-300 dark:text-neutral-700;
+    @apply text-muted;
     content: "#";
   }
 
@@ -62,11 +122,11 @@ html {
   }
 
   pre {
-    @apply bg-neutral-50 dark:bg-neutral-900 rounded-lg overflow-x-auto border border-neutral-200 dark:border-neutral-900 py-2 px-3 text-sm;
+    @apply bg-panel rounded-sm overflow-x-auto border border-line py-2 px-3 text-sm;
   }
 
   code {
-    @apply px-1 py-0.5 rounded-lg;
+    @apply px-1 py-0.5 rounded-sm;
   }
 
   pre code {
@@ -85,23 +145,23 @@ html {
   }
 
   p {
-    @apply my-4 text-neutral-800 dark:text-neutral-200;
+    @apply my-4 text-ink;
   }
 
   h1 {
-    @apply text-4xl font-medium tracking-tight mt-6 mb-2;
+    @apply text-4xl font-extrabold tracking-tight mt-6 mb-2;
   }
 
   h2 {
-    @apply text-xl font-medium tracking-tight mt-6 mb-2;
+    @apply text-xl font-bold tracking-tight mt-6 mb-2;
   }
 
   h3 {
-    @apply text-xl font-medium tracking-tight mt-6 mb-2;
+    @apply text-xl font-bold tracking-tight mt-6 mb-2;
   }
 
   .prose h4 {
-    @apply text-lg font-medium tracking-tight mt-6 mb-2;
+    @apply text-lg font-bold tracking-tight mt-6 mb-2;
   }
 
   strong {

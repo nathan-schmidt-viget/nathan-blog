@@ -1,5 +1,6 @@
 import { Projects } from "../components/projects";
 import GithubRepos from "../components/github-repos";
+import { PageHeader } from "../components/page-header";
 
 export const metadata = {
   title: "Projects",
@@ -8,14 +9,12 @@ export const metadata = {
 
 export default function Page(): JSX.Element {
   return (
-    <section className='flex flex-col gap-12'>
-      <div>
-        <h1 className='font-semibold text-2xl mb-4 tracking-tighter'>
-          Featured Projects
-        </h1>
+    <>
+      <PageHeader title='Featured Projects' />
+      <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28 flex flex-col gap-20'>
         <Projects />
+        <GithubRepos />
       </div>
-      <GithubRepos />
-    </section>
+    </>
   );
 }

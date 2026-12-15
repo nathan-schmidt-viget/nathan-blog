@@ -1,4 +1,5 @@
 import { getBlogPosts, getProjects } from "app/utils/utils";
+import { explorations } from "app/explorations/explorations";
 
 export const baseUrl = "https://nathanschmidt.netlify.app";
 
@@ -13,10 +14,17 @@ export default async function sitemap() {
     lastModified: project.metadata.publishedAt,
   }));
 
-  let routes = ["", "/blog", "/projects"].map((route) => ({
+  let hostedExplorations = explorations
+    .filter(({ url }) => url.startsWith("/"))
+    .map(({ url, date }) => ({
+      url: `${baseUrl}${url}`,
+      lastModified: date,
+    }));
+
+  let routes = ["", "/blog", "/projects", "/explorations"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString().split("T")[0],
   }));
 
-  return [...routes, ...blogs, ...projects];
+  return [...routes, ...blogs, ...projects, ...hostedExplorations];
 }

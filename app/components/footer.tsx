@@ -3,6 +3,7 @@ import CurrentYear from "./current-year";
 function ArrowIcon(): JSX.Element {
   return (
     <svg
+      aria-hidden='true'
       width='12'
       height='12'
       viewBox='0 0 12 12'
@@ -17,47 +18,62 @@ function ArrowIcon(): JSX.Element {
   );
 }
 
+const links = [
+  { name: "GitHub", href: "https://github.com/nathan-schmidt-viget" },
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/in/nathanschmidtdeveloper/",
+  },
+  { name: "RSS", href: "/rss" },
+];
+
+/** Dovetail joint: the page's tails locked into the walnut footer */
+function Dovetails(): JSX.Element {
+  return (
+    <svg aria-hidden='true' className='block w-full h-8'>
+      <defs>
+        <pattern
+          id='dovetails'
+          width='72'
+          height='32'
+          patternUnits='userSpaceOnUse'
+        >
+          <path
+            d='M16 -2 H56 L64 30 H8Z'
+            className='fill-ground stroke-walnut-deep'
+            strokeWidth='2'
+          />
+        </pattern>
+      </defs>
+      <rect width='100%' height='32' fill='url(#dovetails)' />
+    </svg>
+  );
+}
+
 export default function Footer(): JSX.Element {
   return (
-    <footer className='mb-16'>
-      <ul className='font-sm mt-8 flex flex-col space-x-0 space-y-2 text-neutral-600 md:flex-row md:space-x-4 md:space-y-0 dark:text-neutral-300'>
-        <li>
-          <a
-            className='flex items-center transition-all hover:text-neutral-800 dark:hover:text-neutral-100'
-            rel='noopener noreferrer'
-            target='_blank'
-            href='https://github.com/nathan-schmidt-viget'
-          >
-            <ArrowIcon />
-            <p className='ml-2 h-7'>github</p>
-          </a>
-        </li>
-        <li>
-          <a
-            className='flex items-center transition-all hover:text-neutral-800 dark:hover:text-neutral-100'
-            rel='noopener noreferrer'
-            target='_blank'
-            href='https://www.linkedin.com/in/nathanschmidtdeveloper/'
-          >
-            <ArrowIcon />
-            <p className='ml-2 h-7'>linkedin</p>
-          </a>
-        </li>
-        <li>
-          <a
-            className='flex items-center transition-all hover:text-neutral-800 dark:hover:text-neutral-100'
-            rel='noopener noreferrer'
-            target='_blank'
-            href='/rss'
-          >
-            <ArrowIcon />
-            <p className='ml-2 h-7'>rss</p>
-          </a>
-        </li>
-      </ul>
-      <p className='mt-8 text-neutral-600 dark:text-neutral-300 text-xs'>
-        © <CurrentYear buildYear={new Date().getFullYear()} /> Nathan Schmidt
-      </p>
+    <footer className='bg-walnut text-[#f6e7cf]'>
+      <Dovetails />
+      <div className='max-w-5xl mx-auto px-6 py-12 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between'>
+        <ul className='flex flex-wrap gap-x-8 gap-y-3 text-lg font-semibold'>
+          {links.map(({ name, href }) => (
+            <li key={name}>
+              <a
+                className='flex items-center gap-2 hover:underline focus-visible:underline decoration-aspen decoration-2 underline-offset-4'
+                rel='noopener noreferrer'
+                target='_blank'
+                href={href}
+              >
+                {name}
+                <ArrowIcon />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className='text-sm'>
+          © <CurrentYear buildYear={new Date().getFullYear()} /> Nathan Schmidt
+        </p>
+      </div>
     </footer>
   );
 }
