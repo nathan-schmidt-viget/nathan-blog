@@ -21,7 +21,7 @@ const navItems = {
 export function Navbar(): JSX.Element {
   const pathname = usePathname();
   return (
-    <header className='bg-sky-high'>
+    <header className='bg-sky-high text-title'>
       <nav
         aria-label='Main'
         className='max-w-5xl mx-auto px-6 pt-6'
@@ -38,16 +38,16 @@ export function Navbar(): JSX.Element {
                 <Link
                   href={path}
                   aria-current={isCurrent ? "page" : undefined}
-                  className='flex items-center gap-2 py-1 font-semibold tracking-tight hover:underline focus-visible:underline decoration-2 underline-offset-4'
+                  className='flex items-center gap-2 py-1 font-semibold tracking-tight'
                 >
                   {/* Trail blaze: the painted mark that says you're on route */}
                   {isActive && (
                     <span
                       aria-hidden='true'
-                      className='w-1.5 h-4 rounded-[1px] bg-blaze'
+                      className='w-1.5 h-4 rounded-[1px] bg-aspen'
                     />
                   )}
-                  {name}
+                  <span className='draw-underline'>{name}</span>
                 </Link>
               </li>
             );

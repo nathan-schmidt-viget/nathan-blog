@@ -37,7 +37,7 @@ export function BlogPosts({
               {/* One growth ring per post that year */}
               <TreeRings
                 rings={yearPosts.length}
-                className='size-12 shrink-0 text-maple'
+                className='size-12 shrink-0 text-aspen'
               />
               <div>
                 <Heading className='text-2xl leading-tight font-extrabold tracking-tight'>
@@ -52,11 +52,13 @@ export function BlogPosts({
               {yearPosts.map((post) => (
                 <li key={post.slug}>
                   <Link
-                    className='group flex flex-col-reverse gap-x-6 sm:flex-row sm:items-baseline sm:justify-between'
+                    className='flex flex-col-reverse gap-x-6 sm:flex-row sm:items-baseline sm:justify-between'
                     href={`/blog/${post.slug}`}
                   >
-                    <span className='text-lg sm:text-xl font-semibold tracking-tight text-pretty group-hover:underline group-focus-visible:underline decoration-blaze decoration-2 underline-offset-4'>
-                      {post.metadata.title}
+                    <span className='text-lg sm:text-xl font-semibold tracking-tight text-pretty'>
+                      <span className='draw-underline'>
+                        {post.metadata.title}
+                      </span>
                     </span>
                     <time
                       dateTime={post.metadata.publishedAt}

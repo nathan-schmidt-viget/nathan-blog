@@ -5,7 +5,7 @@ import { Landscape } from "app/components/landscape";
 export default function Page(): JSX.Element {
   return (
     <>
-      <div className='bg-gradient-to-b from-sky-high to-sky overflow-hidden'>
+      <div className='bg-gradient-to-b from-sky-high to-sky text-title overflow-hidden'>
         <div className='relative z-10 max-w-5xl mx-auto px-6 pt-12 sm:pt-16 pb-8 sm:pb-4'>
           <h1 className='text-[clamp(3.25rem,11vw,8rem)] leading-[0.9] font-black tracking-tighter'>
             Nathan Schmidt

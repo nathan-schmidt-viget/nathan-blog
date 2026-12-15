@@ -98,16 +98,16 @@ export default function Projects({ params }) {
             <Link
               href={post.metadata.url}
               target='_blank'
-              className='inline-block mt-2 px-5 py-2.5 rounded-sm font-semibold bg-ink text-ground hover:bg-blaze transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blaze'
+              className='inline-block mt-2 px-5 py-2.5 rounded-sm font-semibold bg-ink text-ground hover:bg-aspen hover:text-[#2c2c2e] transition-colors duration-300 ease-glide focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink'
               rel='noopener noreferrer'
             >
               View Project
             </Link>
           </div>
-          <div className='flex flex-col items-start gap-3 border-t-4 border-maple pt-4'>
+          <div className='flex flex-col items-start gap-3 border-t-4 border-aspen pt-4'>
             <p className='text-lg font-bold'>{post.metadata.role}</p>
             {post.metadata.award && (
-              <p className='text-xs font-bold bg-aspen text-[#12271f] px-2 py-1 rounded-sm'>
+              <p className='text-xs font-bold bg-aspen text-[#2c2c2e] px-2 py-1 rounded-sm'>
                 {post.metadata.award}
               </p>
             )}

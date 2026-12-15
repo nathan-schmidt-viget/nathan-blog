@@ -24,7 +24,7 @@ export function TreeRings({
               50 - 50 * scale + drift
             }) scale(${scale})`}
             fill='none'
-            className='stroke-walnut'
+            className='stroke-slate'
             strokeOpacity={0.6}
             strokeWidth={2}
             vectorEffect='non-scaling-stroke'
