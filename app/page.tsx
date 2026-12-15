@@ -7,7 +7,7 @@ export default function Page(): JSX.Element {
     <>
       <div className='bg-gradient-to-b from-sky-high to-sky text-title overflow-hidden'>
         <div className='relative z-10 max-w-5xl mx-auto px-6 pt-12 sm:pt-16 pb-8 sm:pb-4'>
-          <h1 className='text-[clamp(3.25rem,11vw,8rem)] leading-[0.9] font-black tracking-tighter'>
+          <h1 className='text-[clamp(2.5rem,8vw,6rem)] leading-[0.9] font-bold tracking-tighter'>
             Nathan Schmidt
           </h1>
           <p className='mt-4 text-xl sm:text-2xl font-medium'>

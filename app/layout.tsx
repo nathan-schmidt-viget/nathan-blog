@@ -5,9 +5,10 @@ import Footer from "./components/footer";
 import { baseUrl } from "./sitemap";
 import localFont from "next/font/local";
 
-const publicSans = localFont({
-  src: "./assets/fonts/PublicSans-VariableFont_wght.ttf",
-  variable: "--font-public-sans",
+const montserrat = localFont({
+  src: "./assets/fonts/Montserrat-VariableFont_wght.ttf",
+  variable: "--font-montserrat",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -47,7 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }): JSX.Element {
   return (
-    <html lang='en' className={cx(publicSans.variable, "font-public-sans")}>
+    <html lang='en' className={cx(montserrat.variable, "font-montserrat")}>
       <body className='flex flex-col min-h-dvh antialiased text-ink bg-ground'>
         <Navbar />
         <main className='flex-auto'>{children}</main>

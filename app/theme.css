@@ -21,6 +21,6 @@
   --color-sky-high: #86b5f0;
   --color-sky: #bcd9f8;
 
-  --font-public-sans: var(--font-public-sans), "Public Sans", sans-serif;
+  --font-montserrat: var(--font-montserrat), "Montserrat", sans-serif;
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
