@@ -1,21 +1,17 @@
 "use client";
 
-import clsx from "clsx";
 import { useEffect, useRef } from "react";
 
 /**
  * A panorama rebuilt as a 3D scene. The still image is what visitors see until
  * WebGL is ready, and all they see with reduced motion on.
  *
- * `summit` is the homepage view; `treeline` is the shorter band on inner pages.
+ * Goes inside a `.sky`, which sets its height: a short band of treeline, or
+ * the full view with `.sky-summit`.
  */
-export function Landscape({
-  view,
-}: {
-  view: "summit" | "treeline";
-}): JSX.Element {
+export function Landscape(): JSX.Element {
   const frameRef = useRef<HTMLDivElement>(null);
-  const posterRef = useRef<HTMLImageElement>(null);
+  const posterRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -59,19 +55,12 @@ export function Landscape({
     <div
       ref={frameRef}
       aria-hidden='true'
-      className={clsx(
-        "landscape relative overflow-hidden",
-        view === "summit" ? "h-[max(18rem,32vw)]" : "h-[max(10rem,20vw)]"
-      )}
+      className='landscape relative overflow-hidden'
     >
-      <img
-        ref={posterRef}
-        src='/landscape/poster.webp'
-        alt=''
-        width={2048}
-        height={466}
-        className='landscape-photo'
-      />
+      <div className='landscape-moon' />
+      <div ref={posterRef} className='landscape-photo'>
+        <img src='/landscape/poster.webp' alt='' width={2048} height={466} />
+      </div>
       <canvas
         ref={canvasRef}
         className='landscape-canvas absolute inset-0 w-full h-full invisible'

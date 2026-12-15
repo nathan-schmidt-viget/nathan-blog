@@ -7,11 +7,90 @@ html {
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* The sky, from the nav down to the horizon behind the mountains */
+.sky-top,
+.sky {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-sky-high);
+}
+
+.sky {
+  --landscape-height: max(10rem, 20vw);
+  background-image: linear-gradient(var(--color-sky-high), var(--color-sky));
+}
+
+.sky-summit {
+  --landscape-height: max(18rem, 32vw);
+}
+
+/* The bright colors stay down by the ridge, clear of the text above it */
+[data-time]:not([data-time="day"]) .sky {
+  --horizon: calc(100% - var(--landscape-height) * 0.65);
+  background-image: radial-gradient(
+      50% calc(var(--landscape-height) * 0.55) at var(--sun-x) var(--horizon),
+      var(--sun-glow),
+      transparent
+    ),
+    linear-gradient(
+      var(--color-sky-high),
+      var(--color-sky-mid) calc(100% - var(--landscape-height)),
+      var(--color-sky) var(--horizon)
+    );
+}
+
+[data-time="night"] :is(.sky-top, .sky)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/landscape/stars.svg");
+}
+
+/* Start elsewhere in the tile so the nav's stars aren't repeated below it */
+[data-time="night"] .sky-top::before {
+  background-position: 340px 210px;
+}
+
+/*
+ * Cut-out shapes: the first contrast leaves only the brightest rock lit, the
+ * second lifts the rest off black so it takes on the night colors
+ */
+[data-time="night"] .landscape-photo img {
+  filter: grayscale(1) brightness(0.6) contrast(2.5) contrast(0.6);
+}
+
+[data-time="night"] .landscape-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000005;
+  mask: url("/landscape/trees-2048.webp") 0 0 / 100% 100%;
+}
+
+.landscape-moon {
+  display: none;
+  position: absolute;
+  top: 1.5rem;
+  right: 16%;
+  width: max(2rem, 3.4vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf2, #e6e6dc 70%, #cfd3d8);
+  box-shadow: 0 0 1.25rem 0.25rem rgb(200 218 255 / 0.35);
+}
+
+[data-time="night"] .landscape-moon {
+  display: block;
+}
+
 /*
  * Covers the frame with the panorama, leaving a margin on every side for the
  * camera to move into. Centers on the high peaks where there's room to crop.
  */
 .landscape {
+  height: var(--landscape-height);
   container-type: size;
 }
 
@@ -25,8 +104,27 @@ html {
     var(--photo-width) * -0.03
   );
   width: var(--photo-width);
+}
+
+.landscape-photo img {
+  display: block;
+  width: 100%;
   max-width: none;
   height: auto;
+  filter: saturate(var(--light-saturation, 1));
+}
+
+[data-time]:not([data-time="day"]) .landscape-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--light-peaks) 22%,
+    var(--light-valley) 50%,
+    var(--light-trees) 75%
+  );
+  mix-blend-mode: multiply;
+  mask: url("/landscape/poster.webp") 0 0 / 100% 100%;
 }
 
 .landscape-photo,

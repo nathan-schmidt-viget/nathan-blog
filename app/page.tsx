@@ -5,7 +5,7 @@ import { Landscape } from "app/components/landscape";
 export default function Page(): JSX.Element {
   return (
     <>
-      <div className='bg-gradient-to-b from-sky-high to-sky text-title overflow-hidden'>
+      <div className='sky sky-summit text-title overflow-hidden'>
         <div className='relative z-10 max-w-5xl mx-auto px-6 pt-12 sm:pt-16 pb-8 sm:pb-4'>
           <h1 className='text-[clamp(2.5rem,8vw,6rem)] leading-[0.9] font-bold tracking-tighter'>
             Nathan Schmidt
@@ -14,7 +14,7 @@ export default function Page(): JSX.Element {
             Senior Web Developer
           </p>
         </div>
-        <Landscape view='summit' />
+        <Landscape />
       </div>
       <div className='max-w-5xl mx-auto px-6'>
         <section className='max-w-3xl pt-8 pb-16 sm:pt-12 sm:pb-24 text-lg sm:text-xl leading-relaxed'>

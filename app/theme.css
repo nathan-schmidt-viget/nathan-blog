@@ -24,3 +24,47 @@
   --font-montserrat: var(--font-montserrat), "Montserrat", sans-serif;
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/*
+ * Other times of day. The time is set on <html> from the visitor's clock (see
+ * time-of-day.tsx); the colors above are the daytime ones.
+ *
+ * The --light-* colors are multiplied over the still photo, to match how
+ * LIGHTING in landscape-scene.ts lights the 3D one.
+ */
+[data-time="sunrise"] {
+  --color-sky-high: #a9bfe8;
+  --color-sky-mid: #f0cdd2;
+  --color-sky: #ffdba6;
+  --sun-x: 22%;
+  --sun-glow: #fff0c4;
+  --light-peaks: #ffdcc4;
+  --light-valley: #c3b4d2;
+  --light-trees: #dbbdb8;
+  --light-saturation: 0.95;
+}
+
+[data-time="sunset"] {
+  --color-title: #fff6ea;
+  --color-sky-high: #33285c;
+  --color-sky-mid: #8c3f6c;
+  --color-sky: #f58a4b;
+  --sun-x: 80%;
+  --sun-glow: #ffc462;
+  --light-peaks: #ff9680;
+  --light-valley: #876287;
+  --light-trees: #6b4d5c;
+  --light-saturation: 0.9;
+}
+
+[data-time="night"] {
+  --color-title: #f1f4fb;
+  --color-sky-high: #0a1128;
+  --color-sky-mid: #14213f;
+  --color-sky: #2c4068;
+  --sun-x: 50%;
+  --sun-glow: transparent;
+  --light-peaks: #2c4a8c;
+  --light-valley: #0f3590;
+  --light-trees: #0f3590;
+}

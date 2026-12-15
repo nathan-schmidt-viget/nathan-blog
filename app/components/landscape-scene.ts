@@ -8,8 +8,10 @@ import {
   Texture,
   TextureLoader,
   Vector2,
+  Vector3,
   WebGLRenderer,
 } from "three";
+import type { TimeOfDay } from "app/utils/time-of-day";
 
 // How far the camera travels, in units of the photo's height
 const MOUSE_X = 0.22;
@@ -24,6 +26,60 @@ const PIVOT = 0.3;
 const NEAR = 0.1;
 const FAR = 40;
 
+type Color = [red: number, green: number, blue: number];
+
+/**
+ * How each time of day lights the photo, which was taken around noon. The
+ * colors are multiplied over it.
+ */
+type Lighting = {
+  peaks: Color; // the high ground, first and last to catch the sun
+  valley: Color;
+  trees: Color;
+  saturation: number;
+  haze: Color;
+  hazeAmount: number; // how far the haze covers the most distant ridges, 0-1
+  // Flattens the layers to cut-outs in these colors. Only the brightest parts
+  // of the photo still catch the light.
+  cutout?: { mountains: Color; trees: Color };
+};
+
+const LIGHTING: Record<TimeOfDay, Lighting> = {
+  sunrise: {
+    peaks: [1.12, 0.84, 0.74],
+    valley: [0.74, 0.7, 0.84],
+    trees: [0.86, 0.74, 0.72],
+    saturation: 0.95,
+    haze: [0.86, 0.66, 0.64],
+    hazeAmount: 0.2,
+  },
+  day: {
+    peaks: [1, 1, 1],
+    valley: [1, 1, 1],
+    trees: [1, 1, 1],
+    saturation: 1,
+    haze: [0, 0, 0],
+    hazeAmount: 0,
+  },
+  sunset: {
+    peaks: [1.2, 0.62, 0.5],
+    valley: [0.5, 0.36, 0.52],
+    trees: [0.42, 0.3, 0.36],
+    saturation: 0.9,
+    haze: [0.56, 0.27, 0.36],
+    hazeAmount: 0.35,
+  },
+  night: {
+    peaks: [0.22, 0.29, 0.42],
+    valley: [0.1, 0.14, 0.22],
+    trees: [0.08, 0.11, 0.17],
+    saturation: 0,
+    haze: [0, 0, 0],
+    hazeAmount: 0,
+    cutout: { mountains: [0.015, 0.05, 0.13], trees: [0, 0, 0.02] },
+  },
+};
+
 /**
  * Each layer is a grid pushed out to the photo's estimated depth. Vertices sit
  * along the original camera rays, so from the resting camera the scene lines up
@@ -34,10 +90,12 @@ const vertexShader = /* glsl */ `
   uniform vec2 channel;
   uniform float aspect;
   varying vec2 vUv;
+  varying float vNearness;
 
   void main() {
     vUv = uv;
     float nearness = max(dot(texture2D(depthMap, uv).rg, channel), 0.04);
+    vNearness = nearness;
     vec2 ray = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
     vec3 world = vec3(ray, -1.0) / nearness;
     gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
@@ -46,11 +104,25 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform sampler2D photo;
+  uniform vec3 high;
+  uniform vec3 low;
+  uniform float saturation;
+  uniform bool isCutout;
+  uniform vec3 cutout;
+  uniform vec3 haze;
+  uniform float hazeAmount;
   varying vec2 vUv;
+  varying float vNearness;
 
   void main() {
     vec4 color = texture2D(photo, vUv);
-    gl_FragColor = vec4(color.rgb * color.a, color.a);
+    float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 lit = mix(vec3(gray), color.rgb, saturation);
+    if (isCutout) lit = vec3(smoothstep(0.55, 0.95, gray));
+    lit *= mix(low, high, smoothstep(0.5, 0.78, vUv.y));
+    if (isCutout) lit += cutout;
+    lit = mix(lit, haze, hazeAmount * (1.0 - smoothstep(0.04, 0.4, vNearness)));
+    gl_FragColor = vec4(lit * color.a, color.a);
   }
 `;
 
@@ -60,7 +132,7 @@ export async function createScene({
   canvas,
 }: {
   frame: HTMLElement;
-  poster: HTMLImageElement;
+  poster: HTMLElement;
   canvas: HTMLCanvasElement;
 }): Promise<() => void> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -102,6 +174,13 @@ export async function createScene({
         depthMap: { value: depthMap },
         channel: { value: channel },
         aspect: { value: aspect },
+        high: { value: new Vector3() },
+        low: { value: new Vector3() },
+        saturation: { value: 1 },
+        isCutout: { value: false },
+        cutout: { value: new Vector3() },
+        haze: { value: new Vector3() },
+        hazeAmount: { value: 0 },
       },
       vertexShader,
       fragmentShader,
@@ -116,6 +195,26 @@ export async function createScene({
     scene.add(mesh);
     return material;
   });
+
+  function light() {
+    const time = document.documentElement.dataset.time as TimeOfDay | undefined;
+    const { peaks, valley, trees, saturation, haze, hazeAmount, cutout } =
+      LIGHTING[time ?? "day"];
+    layers.forEach(({ uniforms }, index) => {
+      const isTrees = index === 1;
+      uniforms.high.value.fromArray(isTrees ? trees : peaks);
+      uniforms.low.value.fromArray(isTrees ? trees : valley);
+      uniforms.saturation.value = saturation;
+      uniforms.isCutout.value = Boolean(cutout);
+      if (cutout) {
+        uniforms.cutout.value.fromArray(
+          isTrees ? cutout.trees : cutout.mountains
+        );
+      }
+      uniforms.haze.value.fromArray(haze);
+      uniforms.hazeAmount.value = isTrees ? 0 : hazeAmount;
+    });
+  }
 
   const camera = new PerspectiveCamera();
   camera.matrixAutoUpdate = false;
@@ -241,9 +340,19 @@ export async function createScene({
     if (inView) wake();
   });
 
+  const timeObserver = new MutationObserver(() => {
+    light();
+    render();
+  });
+
+  light();
   measure();
   showScene();
   wake();
+
+  timeObserver.observe(document.documentElement, {
+    attributeFilter: ["data-time"],
+  });
 
   resizeObserver.observe(frame);
   viewObserver.observe(frame);
@@ -257,6 +366,7 @@ export async function createScene({
     cancelAnimationFrame(frameId);
     resizeObserver.disconnect();
     viewObserver.disconnect();
+    timeObserver.disconnect();
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onPointerMove);
     document.documentElement.removeEventListener(

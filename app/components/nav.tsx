@@ -21,7 +21,7 @@ const navItems = {
 export function Navbar(): JSX.Element {
   const pathname = usePathname();
   return (
-    <header className='bg-sky-high text-title'>
+    <header className='sky-top text-title'>
       <nav
         aria-label='Main'
         className='max-w-5xl mx-auto px-6 pt-6'

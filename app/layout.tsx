@@ -2,6 +2,7 @@ import "./global.css";
 import type { Metadata } from "next";
 import { Navbar } from "./components/nav";
 import Footer from "./components/footer";
+import { TimeOfDay } from "./components/time-of-day";
 import { baseUrl } from "./sitemap";
 import localFont from "next/font/local";
 
@@ -48,8 +49,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }): JSX.Element {
   return (
-    <html lang='en' className={cx(montserrat.variable, "font-montserrat")}>
+    <html
+      lang='en'
+      className={cx(montserrat.variable, "font-montserrat")}
+      suppressHydrationWarning // TimeOfDay sets data-time before hydration
+    >
       <body className='flex flex-col min-h-dvh antialiased text-ink bg-ground'>
+        <TimeOfDay />
         <Navbar />
         <main className='flex-auto'>{children}</main>
         <Footer />
