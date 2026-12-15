@@ -132,6 +132,29 @@ html {
   filter: brightness(1.28) contrast(0.88);
 }
 
+/* The nav sits on top of a page's hero image, with no sky of its own */
+.sky-top:has(+ main .image-hero) {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: none;
+  color: white;
+}
+
+.sky-top:has(+ main .image-hero)::before {
+  display: none;
+}
+
+/* With no sky or image below it, the nav sits on the plain page */
+.sky-top:not(:has(+ main :is(.sky, .image-hero))) {
+  background: none;
+  color: var(--color-ink);
+}
+
+.sky-top:not(:has(+ main :is(.sky, .image-hero)))::before {
+  display: none;
+}
+
 /* An underline that draws in from the left, when the link around it is hovered or focused */
 .draw-underline {
   padding-bottom: 0.125em;

@@ -1,4 +1,5 @@
 import { Board } from "./board";
+import { projectLogos } from "../projects/images";
 import { getProjects } from "../utils/utils";
 
 export function Projects(): JSX.Element {
@@ -19,10 +20,9 @@ export function Projects(): JSX.Element {
           <Board
             key={post.slug}
             href={`/projects/${post.slug}`}
-            title={post.metadata.title}
-            tag={post.metadata.award}
+            logo={projectLogos[post.slug]}
+            logoAlt={post.metadata.title}
           >
-            {post.metadata.summary}
           </Board>
         ))}
     </div>

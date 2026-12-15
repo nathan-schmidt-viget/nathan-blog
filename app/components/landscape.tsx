@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { GroundEdge } from "./ground-edge";
+import { TimePicker } from "./time-picker";
 
 /**
  * A panorama rebuilt as a 3D scene. The still image is what visitors see until
@@ -52,29 +54,23 @@ export function Landscape(): JSX.Element {
   }, []);
 
   return (
-    <div
-      ref={frameRef}
-      aria-hidden='true'
-      className='landscape relative overflow-hidden'
-    >
-      <div className='landscape-moon' />
-      <div ref={posterRef} className='landscape-photo'>
-        <img src='/landscape/poster.webp' alt='' width={2048} height={466} />
-      </div>
-      <canvas
-        ref={canvasRef}
-        className='landscape-canvas absolute inset-0 w-full h-full invisible'
-      />
-      <svg
-        viewBox='0 0 1440 40'
-        preserveAspectRatio='none'
-        className='absolute inset-x-0 -bottom-px w-full h-[max(1rem,2.8vw)]'
+    <>
+      <div
+        ref={frameRef}
+        aria-hidden='true'
+        className='landscape relative overflow-hidden'
       >
-        <path
-          d='M0 24 C240 0 480 32 760 18 S1200 -2 1440 22 V41 H0Z'
-          className='fill-ground'
+        <div className='landscape-moon' />
+        <div ref={posterRef} className='landscape-photo'>
+          <img src='/landscape/poster.webp' alt='' width={2048} height={466} />
+        </div>
+        <canvas
+          ref={canvasRef}
+          className='landscape-canvas absolute inset-0 w-full h-full invisible'
         />
-      </svg>
-    </div>
+        <GroundEdge />
+      </div>
+      <TimePicker />
+    </>
   );
 }

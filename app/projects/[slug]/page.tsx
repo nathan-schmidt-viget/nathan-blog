@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "app/components/mdx";
 import { PageHeader } from "app/components/page-header";
-import { formatDate, getProjects } from "../../utils/utils";
+import { ImageHero } from "app/components/image-hero";
+import { getProjects } from "../../utils/utils";
 import { baseUrl } from "app/sitemap";
+import Image from "next/image";
 import Link from "next/link";
+import { getHero, projectLogos } from "../images";
 
 export async function generateStaticParams() {
   let posts = getProjects();
@@ -53,12 +56,15 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function Projects({ params }) {
+export default async function Projects({ params }) {
   let post = getProjects().find((post) => post.slug === params.slug);
 
   if (!post) {
     notFound();
   }
+
+  const logo = projectLogos[post.slug];
+  const hero = post.metadata.hero && (await getHero(post.metadata.hero));
 
   return (
     <section>
@@ -84,11 +90,11 @@ export default function Projects({ params }) {
           }),
         }}
       />
-      <PageHeader title={post.metadata.title}>
-        <p className='mt-4 font-semibold'>
-          {formatDate(post.metadata.publishedAt)}
-        </p>
-      </PageHeader>
+      {hero ? (
+        <ImageHero title={post.metadata.title} image={hero} />
+      ) : (
+        <PageHeader title={post.metadata.title} />
+      )}
       <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28'>
         <div className='grid gap-10 md:grid-cols-[1fr_18rem] md:gap-16 items-start'>
           <div className='flex flex-col items-start gap-4'>
@@ -105,6 +111,11 @@ export default function Projects({ params }) {
             </Link>
           </div>
           <div className='flex flex-col items-start gap-3 border-t-4 border-aspen pt-4'>
+            {logo && (
+              <div className='flex justify-center w-full bg-panel border border-line rounded-sm mb-2'>
+                <Image src={logo} alt='' className='w-55 h-auto' />
+              </div>
+            )}
             <p className='text-lg font-bold'>{post.metadata.role}</p>
             {post.metadata.award && (
               <p className='text-xs font-bold bg-aspen text-ink px-2 py-1 rounded-sm'>

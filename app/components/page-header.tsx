@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Landscape } from "./landscape";
 
-/** Page title set in the sky above the treeline */
+/** Page title set in the sky, above the treeline */
 export function PageHeader({
   title,
   children,

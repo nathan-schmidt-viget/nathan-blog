@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { CustomMDX } from "app/components/mdx";
-import { PageHeader } from "app/components/page-header";
+import { PageTitle } from "app/components/page-title";
 import { formatDate, getBlogPosts } from "app/utils/utils";
 import { baseUrl } from "app/sitemap";
 
@@ -83,11 +83,11 @@ export default function Blog({ params }) {
           }),
         }}
       />
-      <PageHeader title={post.metadata.title}>
+      <PageTitle title={post.metadata.title}>
         <p className='mt-4 font-semibold'>
           {formatDate(post.metadata.publishedAt)}
         </p>
-      </PageHeader>
+      </PageTitle>
       <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28'>
         <div className='flex flex-col items-start gap-4 max-w-3xl'>
           <p className='text-xl sm:text-2xl leading-relaxed text-pretty'>
