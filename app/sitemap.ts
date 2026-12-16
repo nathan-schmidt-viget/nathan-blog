@@ -1,7 +1,11 @@
-import { getBlogPosts, getProjects } from "app/utils/utils";
+import { getAbout, getBlogPosts, getProjects } from "app/utils/utils";
 import { explorations } from "app/explorations/explorations";
 
 export const baseUrl = "https://nathanschmidt.netlify.app";
+
+function newest(dates: string[]): string | undefined {
+  return [...dates].sort().at(-1);
+}
 
 export default async function sitemap() {
   let blogs = getBlogPosts().map((post) => ({
@@ -21,10 +25,26 @@ export default async function sitemap() {
       lastModified: date,
     }));
 
-  let routes = ["", "/blog", "/projects", "/explorations"].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString().split("T")[0],
-  }));
+  // List pages change when something is added to them
+  let routes = [
+    {
+      url: baseUrl,
+      lastModified: getAbout().find(({ slug }) => slug === "about")?.metadata
+        .updatedAt,
+    },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified: newest(blogs.map((blog) => blog.lastModified)),
+    },
+    {
+      url: `${baseUrl}/projects`,
+      lastModified: newest(projects.map((project) => project.lastModified)),
+    },
+    {
+      url: `${baseUrl}/explorations`,
+      lastModified: newest(explorations.map(({ date }) => date)),
+    },
+  ];
 
   return [...routes, ...blogs, ...projects, ...hostedExplorations];
 }

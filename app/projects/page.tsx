@@ -7,6 +7,7 @@ import { PageTitle } from "../components/page-title";
 export const metadata = {
   title: "Projects",
   description: "A collection of my projects and work.",
+  alternates: { canonical: "/projects" },
 };
 
 export default function Page(): JSX.Element {

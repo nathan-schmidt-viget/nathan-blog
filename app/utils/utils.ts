@@ -4,6 +4,8 @@ import path from "path";
 type AboutMetadata = {
   title: string;
   publishedAt: string;
+  /** Change when the homepage content changes, it's the homepage's date in the sitemap */
+  updatedAt: string;
 };
 
 type BlogMetadata = {
@@ -89,7 +91,7 @@ function getAboutMDXData(dir) {
     let slug = path.basename(file, path.extname(file));
 
     return {
-      metadata: metadata as ProjectMetadata,
+      metadata: metadata as AboutMetadata,
       slug,
       content,
     };

@@ -19,7 +19,7 @@ function ArrowIcon(): JSX.Element {
   );
 }
 
-const links = [
+export const links = [
   { name: "GitHub", href: "https://github.com/nathan-schmidt-viget" },
   {
     name: "LinkedIn",
