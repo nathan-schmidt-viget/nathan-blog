@@ -1,10 +1,12 @@
+import { PageHeader } from "app/components/page-header";
+
 export default function NotFound() {
   return (
-    <section>
-      <h1 className="mb-8 text-2xl font-semibold tracking-tighter">
-        404 - Page Not Found
-      </h1>
-      <p className="mb-4">The page you are looking for does not exist.</p>
-    </section>
-  )
+    <>
+      <PageHeader title='404 - Page Not Found' />
+      <div className='max-w-5xl mx-auto px-6 pt-10 pb-20 sm:pb-28'>
+        <p className='text-lg'>The page you are looking for does not exist.</p>
+      </div>
+    </>
+  );
 }

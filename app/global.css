@@ -1,42 +1,183 @@
 @import "tailwindcss";
+@import "./theme.css";
 
-@theme {
-  --font-public-sans: var(--font-public-sans), "Public Sans", sans-serif;
+html {
+  color-scheme: light;
+  font-family: var(--font-montserrat), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
 
-  --animate-bg-one: bg-one 6s ease-in-out infinite alternate;
-  @keyframes bg-one {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
+/* The sky, from the nav down to the horizon behind the mountains */
+.sky-top,
+.sky {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-sky-high);
+}
 
-  --animate-bg-two: bg-two 6s ease-in-out infinite alternate 12s;
-  @keyframes bg-one {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
+.sky {
+  --landscape-height: max(10rem, 20vw);
+  background-image: linear-gradient(var(--color-sky-high), var(--color-sky));
+}
 
-  --animate-bg-three: bg-three 6s ease-in-out infinite alternate 24s;
-  @keyframes bg-three {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
+.sky-summit {
+  --landscape-height: max(18rem, 32vw);
+}
+
+/* The bright colors stay down by the ridge, clear of the text above it */
+[data-time]:not([data-time="day"]) .sky {
+  --horizon: calc(100% - var(--landscape-height) * 0.65);
+  background-image: radial-gradient(
+      50% calc(var(--landscape-height) * 0.55) at var(--sun-x) var(--horizon),
+      var(--sun-glow),
+      transparent
+    ),
+    linear-gradient(
+      var(--color-sky-high),
+      var(--color-sky-mid) calc(100% - var(--landscape-height)),
+      var(--color-sky) var(--horizon)
+    );
+}
+
+[data-time="night"] :is(.sky-top, .sky)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/landscape/stars.svg");
+}
+
+/* Start elsewhere in the tile so the nav's stars aren't repeated below it */
+[data-time="night"] .sky-top::before {
+  background-position: 340px 210px;
+}
+
+/*
+ * Cut-out shapes: the first contrast leaves only the brightest rock lit, the
+ * second lifts the rest off black so it takes on the night colors
+ */
+[data-time="night"] .landscape-photo img {
+  filter: grayscale(1) brightness(0.6) contrast(2.5) contrast(0.6);
+}
+
+[data-time="night"] .landscape-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000005;
+  mask: url("/landscape/trees-2048.webp") 0 0 / 100% 100%;
+}
+
+.landscape-moon {
+  display: none;
+  position: absolute;
+  top: 1.5rem;
+  right: 16%;
+  width: max(2rem, 3.4vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffdf2, #e6e6dc 70%, #cfd3d8);
+  box-shadow: 0 0 1.25rem 0.25rem rgb(200 218 255 / 0.35);
+}
+
+[data-time="night"] .landscape-moon {
+  display: block;
+}
+
+/*
+ * Covers the frame with the panorama, leaving a margin on every side for the
+ * camera to move into. Centers on the high peaks where there's room to crop.
+ */
+.landscape {
+  height: var(--landscape-height);
+  container-type: size;
+}
+
+.landscape-photo {
+  --photo-width: max(107cqw, 474cqh);
+  position: absolute;
+  bottom: calc(var(--photo-width) * -0.0137);
+  left: clamp(
+    100cqw - var(--photo-width) * 0.97,
+    50cqw - var(--photo-width) * 0.6,
+    var(--photo-width) * -0.03
+  );
+  width: var(--photo-width);
+}
+
+.landscape-photo img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  filter: saturate(var(--light-saturation, 1));
+}
+
+[data-time]:not([data-time="day"]) .landscape-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--light-peaks) 22%,
+    var(--light-valley) 50%,
+    var(--light-trees) 75%
+  );
+  mix-blend-mode: multiply;
+  mask: url("/landscape/poster.webp") 0 0 / 100% 100%;
+}
+
+.landscape-photo,
+.landscape-canvas {
+  filter: brightness(1.28) contrast(0.88);
+}
+
+/* The nav sits on top of a page's hero image, with no sky of its own */
+.sky-top:has(+ main .image-hero) {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: none;
+  color: white;
+}
+
+.sky-top:has(+ main .image-hero)::before {
+  display: none;
+}
+
+/* With no sky or image below it, the nav sits on the plain page */
+.sky-top:not(:has(+ main :is(.sky, .image-hero))) {
+  background: none;
+  color: var(--color-ink);
+}
+
+.sky-top:not(:has(+ main :is(.sky, .image-hero)))::before {
+  display: none;
+}
+
+/* An underline that draws in from the left, when the link around it is hovered or focused */
+.draw-underline {
+  padding-bottom: 0.125em;
+  background: linear-gradient(var(--color-aspen), var(--color-aspen)) 0 100% /
+    0% 2px no-repeat;
+  transition: background-size 350ms var(--ease-glide);
+}
+
+a:is(:hover, :focus-visible) .draw-underline {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-underline {
+    transition: none;
   }
 }
 
-html {
-  font-family: var(--font-public-sans), -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/* Backgrounds are dropped in high contrast modes */
+@media (forced-colors: active) {
+  a:is(:hover, :focus-visible) .draw-underline {
+    text-decoration: underline;
+  }
 }
 
 .prose .anchor {
@@ -49,11 +190,12 @@ html {
 
 .prose {
   a {
-    @apply underline text-neutral-800 dark:text-neutral-200 transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 hover:decoration-neutral-600 dark:hover:decoration-neutral-200;
+    @apply underline font-medium text-ink decoration-aspen decoration-2 underline-offset-4 hover:decoration-4;
+    transition: text-decoration-thickness 250ms var(--ease-glide);
   }
 
   .anchor:after {
-    @apply text-neutral-300 dark:text-neutral-700;
+    @apply text-muted;
     content: "#";
   }
 
@@ -62,11 +204,11 @@ html {
   }
 
   pre {
-    @apply bg-neutral-50 dark:bg-neutral-900 rounded-lg overflow-x-auto border border-neutral-200 dark:border-neutral-900 py-2 px-3 text-sm;
+    @apply bg-panel rounded-sm overflow-x-auto border border-line py-2 px-3 text-sm;
   }
 
   code {
-    @apply px-1 py-0.5 rounded-lg;
+    @apply px-1 py-0.5 rounded-sm;
   }
 
   pre code {
@@ -85,23 +227,23 @@ html {
   }
 
   p {
-    @apply my-4 text-neutral-800 dark:text-neutral-200;
+    @apply my-4 text-ink;
   }
 
   h1 {
-    @apply text-4xl font-medium tracking-tight mt-6 mb-2;
+    @apply text-4xl font-extrabold tracking-tight mt-6 mb-2;
   }
 
   h2 {
-    @apply text-xl font-medium tracking-tight mt-6 mb-2;
+    @apply text-xl font-bold tracking-tight mt-6 mb-2;
   }
 
   h3 {
-    @apply text-xl font-medium tracking-tight mt-6 mb-2;
+    @apply text-xl font-bold tracking-tight mt-6 mb-2;
   }
 
   .prose h4 {
-    @apply text-lg font-medium tracking-tight mt-6 mb-2;
+    @apply text-lg font-bold tracking-tight mt-6 mb-2;
   }
 
   strong {

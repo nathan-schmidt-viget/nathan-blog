@@ -23,6 +23,8 @@ type ProjectMetadata = {
   url: string;
   award?: string;
   image?: string;
+  /** File name in app/assets/images/heroes */
+  hero?: string;
 };
 
 function parseFrontmatter(fileContent: string) {
