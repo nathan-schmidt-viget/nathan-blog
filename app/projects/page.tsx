@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Projects } from "../components/projects";
 import { ClientLogos } from "../components/client-logos";
 import GithubRepos from "../components/github-repos";

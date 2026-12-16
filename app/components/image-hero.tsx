@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import Image, { type StaticImageData } from "next/image";
 
 /** A full-screen image with the page's title, and the nav, over the top of it */

@@ -1,30 +1,28 @@
 {
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3100",
     "build": "next build",
-    "start": "next start"
+    "start": "next start -p 3100"
   },
   "dependencies": {
-    "@apollo/client": "^3.13.8",
-    "@tailwindcss/postcss": "4.0.0-alpha.13",
-    "@types/node": "20.11.17",
-    "@types/react": "18.2.55",
-    "@types/react-dom": "18.2.19",
-    "@types/three": "^0.182.0",
-    "@vercel/analytics": "^1.1.3",
-    "@vercel/speed-insights": "^1.0.9",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "^0.187.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
-    "geist": "1.2.2",
-    "graphql": "^16.11.0",
-    "next": "15.4.3",
-    "next-mdx-remote": "^4.4.1",
-    "postcss": "^8.4.35",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "sugar-high": "^0.6.0",
-    "tailwindcss": "4.0.0-alpha.13",
-    "three": "^0.182.0",
-    "typescript": "5.3.3"
+    "geist": "1.10.0",
+    "next": "16.5.2",
+    "next-mdx-remote": "^6.0.0",
+    "postcss": "^8.5.35",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sugar-high": "^2.8.0",
+    "tailwindcss": "4.3.5",
+    "three": "^0.187.0",
+    "typescript": "7.0.2"
   }
 }

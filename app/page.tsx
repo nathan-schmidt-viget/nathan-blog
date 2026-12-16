@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { ClientLogos } from "app/components/client-logos";
 import About from "app/components/about";
 import { Landscape } from "app/components/landscape";

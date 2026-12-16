@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+
 /** The curve of the ground along the bottom of the `.landscape` */
 export function GroundEdge(): JSX.Element {
   return (

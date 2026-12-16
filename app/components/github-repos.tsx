@@ -1,27 +1,79 @@
+import type { JSX } from "react";
 import { Board } from "./board";
+
+const query = `
+  {
+    user(login: "nathan-schmidt-viget") {
+      contributionsCollection {
+        contributionCalendar {
+          totalContributions
+        }
+      }
+      pinnedItems(first: 6) {
+        nodes {
+          ... on Repository {
+            id
+            name
+            url
+            stargazerCount
+            languages(first: 10) {
+              nodes {
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+interface GithubUser {
+  contributionsCollection: {
+    contributionCalendar: { totalContributions: number };
+  };
+  pinnedItems: {
+    nodes: {
+      id: string;
+      name: string;
+      url: string;
+      stargazerCount: number;
+      languages: { nodes: { name: string }[] };
+    }[];
+  };
+}
+
+async function getGithubUser(): Promise<GithubUser> {
+  if (!process.env.GITHUB_TOKEN) {
+    throw new Error("GITHUB_TOKEN is not configured");
+  }
+
+  const response = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+    },
+    body: JSON.stringify({ query }),
+    next: { revalidate: 3600 }, // Cache for 1 hour
+  });
+
+  if (!response.ok) {
+    throw new Error(`GitHub API: ${response.status} ${response.statusText}`);
+  }
+
+  // GraphQL reports query errors in the body of a 200 response
+  const { data, errors } = await response.json();
+  if (errors || !data?.user) {
+    throw new Error(`GitHub API: ${errors?.[0]?.message ?? "no user returned"}`);
+  }
+
+  return data.user;
+}
 
 export default async function GithubRepos(): Promise<JSX.Element> {
   try {
-    const response = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
-      }/api/github`,
-      {
-        method: "POST",
-        next: { revalidate: 3600 }, // Cache for 1 hour
-      }
-    );
-
-    if (!response.ok) {
-      console.error(
-        "Failed to fetch GitHub data:",
-        response.status,
-        response.statusText
-      );
-    }
-
-    const data = await response.json();
-    const pinnedItems = data.user.pinnedItems.edges.map(({ node }) => node);
+    const user = await getGithubUser();
 
     return (
       <div className='flex flex-col gap-8'>
@@ -30,12 +82,12 @@ export default async function GithubRepos(): Promise<JSX.Element> {
             GitHub Projects
           </h2>
           <p className='text-muted'>
-            {data.user.contributionsCollection.contributionCalendar.totalContributions.toLocaleString()}{" "}
+            {user.contributionsCollection.contributionCalendar.totalContributions.toLocaleString()}{" "}
             contributions in the last year
           </p>
         </div>
         <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-          {pinnedItems.map((repo) => (
+          {user.pinnedItems.nodes.map((repo) => (
             <Board
               key={repo.id}
               href={repo.url}
@@ -45,7 +97,7 @@ export default async function GithubRepos(): Promise<JSX.Element> {
             >
                 <div className='flex flex-wrap items-center gap-4 text-sm'>
                   <ul className='flex flex-wrap items-center gap-x-2 gap-y-1'>
-                    {repo.languages.edges.map(({ node }) => (
+                    {repo.languages.nodes.map((node) => (
                       <li key={node.name}>
                         {node.name}
                       </li>

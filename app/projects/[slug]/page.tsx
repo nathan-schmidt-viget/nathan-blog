@@ -8,6 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { getHero, projectLogos } from "../images";
 
+type PageProps = { params: Promise<{ slug: string }> };
+
 export async function generateStaticParams() {
   let posts = getProjects();
 
@@ -16,8 +18,9 @@ export async function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }) {
-  let post = getProjects().find((post) => post.slug === params.slug);
+export async function generateMetadata({ params }: PageProps) {
+  const { slug } = await params;
+  let post = getProjects().find((post) => post.slug === slug);
   if (!post) {
     return;
   }
@@ -56,8 +59,9 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default async function Projects({ params }) {
-  let post = getProjects().find((post) => post.slug === params.slug);
+export default async function Projects({ params }: PageProps) {
+  const { slug } = await params;
+  let post = getProjects().find((post) => post.slug === slug);
 
   if (!post) {
     notFound();

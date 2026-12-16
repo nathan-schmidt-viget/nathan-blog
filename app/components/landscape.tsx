@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type JSX } from "react";
 import { GroundEdge } from "./ground-edge";
 import { TimePicker } from "./time-picker";
 

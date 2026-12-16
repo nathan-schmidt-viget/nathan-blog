@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import Image from "next/image";
 import portrait from "app/assets/images/nathan-schmidt.jpg";
 import { getAbout } from "../utils/utils";
