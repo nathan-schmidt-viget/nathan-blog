@@ -7,8 +7,10 @@ import { TimeOfDay } from "./components/time-of-day";
 import { baseUrl } from "./sitemap";
 import localFont from "next/font/local";
 
+// The Latin characters and arrows from Montserrat-VariableFont_wght.ttf, made
+// with fonttools' pyftsubset. Other characters fall back to a system font.
 const montserrat = localFont({
-  src: "./assets/fonts/Montserrat-VariableFont_wght.ttf",
+  src: "./assets/fonts/Montserrat-latin.woff2",
   variable: "--font-montserrat",
   weight: "100 900",
   display: "swap",
@@ -22,10 +24,10 @@ export const metadata: Metadata = {
   },
   description: "Nathan Schmidt",
   openGraph: {
-    title: "My Portfolio",
-    description: "This is my portfolio.",
+    title: "Nathan Schmidt",
+    description: "Senior UI Web Developer based in Colorado, building scalable, accessible, and performant web applications.",
     url: baseUrl,
-    siteName: "My Portfolio",
+    siteName: "Nathan Schmidt",
     locale: "en_US",
     type: "website",
   },

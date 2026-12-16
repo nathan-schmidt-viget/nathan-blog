@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: PageProps) {
   return {
     title,
     description,
+    alternates: { canonical: `/projects/${post.slug}` },
     openGraph: {
       title,
       description,
@@ -78,20 +79,23 @@ export default async function Projects({ params }: PageProps) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "ProjectPosting",
+            "@type": "CreativeWork",
             headline: post.metadata.title,
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
+            keywords: post.metadata.tech,
             image: post.metadata.image
               ? `${baseUrl}${post.metadata.image}`
-              : `/og?title=${encodeURIComponent(post.metadata.title)}`,
+              : `${baseUrl}/og?title=${encodeURIComponent(post.metadata.title)}`,
             url: `${baseUrl}/projects/${post.slug}`,
             author: {
               "@type": "Person",
-              name: "My Portfolio",
+              "@id": `${baseUrl}/#person`,
+              name: "Nathan Schmidt",
+              url: baseUrl,
             },
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       {hero ? (

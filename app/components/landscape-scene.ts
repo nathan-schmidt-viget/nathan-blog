@@ -23,6 +23,11 @@ const SCROLL_DOLLY = 0.28;
 // drift one way and things in front of it the other.
 const PIVOT = 0.3;
 
+const MAX_PIXEL_RATIO = 2;
+
+// Widths the mountain and tree textures come in
+const TEXTURE_WIDTHS = [1536, 2048, 3072, 4096];
+
 const NEAR = 0.1;
 const FAR = 40;
 
@@ -126,6 +131,17 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+/** The smallest texture that still looks sharp at the size the photo is shown */
+function pickTextureWidth(photoWidth: number, maxTextureSize: number): number {
+  const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+  // Falling up to 10% short isn't noticeable
+  const needed = photoWidth * pixelRatio * 0.9;
+  // Phones stop at 2048 to save data and memory
+  const limit = Math.min(maxTextureSize, window.innerWidth < 768 ? 2048 : 4096);
+  const widths = TEXTURE_WIDTHS.filter((width) => width <= limit);
+  return widths.find((width) => width >= needed) ?? widths[widths.length - 1];
+}
+
 export async function createScene({
   frame,
   poster,
@@ -137,15 +153,15 @@ export async function createScene({
 }): Promise<() => void> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   const loader = new TextureLoader();
-  const width =
-    window.innerWidth < 768 || renderer.capabilities.maxTextureSize < 4096
-      ? 2048
-      : 4096;
+  const width = pickTextureWidth(
+    poster.getBoundingClientRect().width,
+    renderer.capabilities.maxTextureSize
+  );
 
   let textures: Texture[];
   try {
     textures = await Promise.all(
-      [`mountains-${width}.webp`, `trees-${width}.webp`, "depth.png"].map(
+      [`mountains-${width}.webp`, `trees-${width}.webp`, "depth.webp"].map(
         (file) => loader.loadAsync(`/landscape/${file}`)
       )
     );
@@ -238,7 +254,7 @@ export async function createScene({
       top: 0.5 - (box.top - photo.top) / photo.height,
       bottom: 0.5 - (box.bottom - photo.top) / photo.height,
     };
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
     renderer.setSize(box.width, box.height, false);
     readScroll();
     render();

@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: PageProps) {
   return {
     title,
     description,
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       title,
       description,
@@ -78,13 +79,15 @@ export default async function Blog({ params }: PageProps) {
             description: post.metadata.summary,
             image: post.metadata.image
               ? `${baseUrl}${post.metadata.image}`
-              : `/og?title=${encodeURIComponent(post.metadata.title)}`,
+              : `${baseUrl}/og?title=${encodeURIComponent(post.metadata.title)}`,
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               "@type": "Person",
-              name: "My Portfolio",
+              "@id": `${baseUrl}/#person`,
+              name: "Nathan Schmidt",
+              url: baseUrl,
             },
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <PageTitle title={post.metadata.title}>

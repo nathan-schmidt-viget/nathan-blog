@@ -4,6 +4,7 @@ import { PageTitle } from "app/components/page-title";
 export const metadata = {
   title: "Blog",
   description: "Read my blog.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function Page() {
