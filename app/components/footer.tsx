@@ -24,7 +24,6 @@ const links = [
     name: "LinkedIn",
     href: "https://www.linkedin.com/in/nathanschmidtdeveloper/",
   },
-  { name: "RSS", href: "/rss" },
 ];
 
 export default function Footer(): JSX.Element {

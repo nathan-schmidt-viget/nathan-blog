@@ -113,7 +113,7 @@ export default async function Projects({ params }) {
           <div className='flex flex-col items-start gap-3 border-t-4 border-aspen pt-4'>
             {logo && (
               <div className='flex justify-center w-full bg-panel border border-line rounded-sm mb-2'>
-                <Image src={logo} alt='' className='w-55 h-auto' />
+                <Image src={logo} alt='' className='w-[13.75rem] h-auto' />
               </div>
             )}
             <p className='text-lg font-bold'>{post.metadata.role}</p>

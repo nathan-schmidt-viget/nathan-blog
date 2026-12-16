@@ -1,4 +1,4 @@
-import { BlogPosts } from "app/components/posts";
+import { ClientLogos } from "app/components/client-logos";
 import About from "app/components/about";
 import { Landscape } from "app/components/landscape";
 
@@ -20,12 +20,9 @@ export default function Page(): JSX.Element {
         <section className='max-w-3xl pt-8 pb-16 sm:pt-12 sm:pb-24 text-lg sm:text-xl leading-relaxed'>
           <About />
         </section>
-        <section className='pb-20 sm:pb-28'>
-          <h2 className='mb-8 text-4xl sm:text-5xl font-extrabold tracking-tighter'>
-            Blog
-          </h2>
-          <BlogPosts headingLevel='h3' />
-        </section>
+        <div className='pb-20 sm:pb-28'>
+          <ClientLogos includeProjects />
+        </div>
       </div>
     </>
   );
