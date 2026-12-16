@@ -1,7 +1,7 @@
 import { getAbout, getBlogPosts, getProjects } from "app/utils/utils";
 import { explorations } from "app/explorations/explorations";
 
-export const baseUrl = "https://nathanschmidt.netlify.app";
+export const baseUrl = "https://nathanschmidtdesign.com";
 
 function newest(dates: string[]): string | undefined {
   return [...dates].sort().at(-1);

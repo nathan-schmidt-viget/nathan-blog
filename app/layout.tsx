@@ -22,10 +22,10 @@ export const metadata: Metadata = {
   },
   description: "Nathan Schmidt",
   openGraph: {
-    title: "My Portfolio",
-    description: "This is my portfolio.",
+    title: "Nathan Schmidt",
+    description: "Senior UI Web Developer based in Colorado, building scalable, accessible, and performant web applications.",
     url: baseUrl,
-    siteName: "My Portfolio",
+    siteName: "Nathan Schmidt",
     locale: "en_US",
     type: "website",
   },
