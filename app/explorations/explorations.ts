@@ -28,5 +28,11 @@ export const explorations: Exploration[] = [
       "A three.js demo that rebuilds images out of thousands of drifting particles. Morph between shapes or drop in your own PNG.",
     date: "2025-12-16",
     url: "/explorations/interactive-particles.html",
-  },
+	},
+	{
+			title : "Homebrew APV Calculator",
+			summary : "A fun homebrew calculator that works out alcohol by volume from your gravity readings, then uses AI to name your beer, wine, cider, or mead.",
+			date : "2026-01-15",
+			url : "https://apv-calculator.vercel.app/",
+	},
 ];
