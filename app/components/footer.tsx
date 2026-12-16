@@ -1,3 +1,5 @@
+import CurrentYear from "./current-year";
+
 function ArrowIcon(): JSX.Element {
   return (
     <svg
@@ -54,7 +56,7 @@ export default function Footer(): JSX.Element {
         </li>
       </ul>
       <p className='mt-8 text-neutral-600 dark:text-neutral-300 text-xs'>
-        © {new Date().getFullYear()} Nathan Schmidt
+        © <CurrentYear buildYear={new Date().getFullYear()} /> Nathan Schmidt
       </p>
     </footer>
   );
