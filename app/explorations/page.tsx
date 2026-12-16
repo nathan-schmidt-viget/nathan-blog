@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Explorations } from "../components/explorations";
 import { PageTitle } from "../components/page-title";
 

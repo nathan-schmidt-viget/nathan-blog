@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { JSX, SVGProps } from "react";
 
 // A slightly lopsided circle, so the rings look grown rather than drawn
 const RING =

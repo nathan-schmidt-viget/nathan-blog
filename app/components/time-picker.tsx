@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, type JSX } from "react";
 import { getPick, setPick, timesOfDay } from "app/utils/time-of-day";
 
 /**

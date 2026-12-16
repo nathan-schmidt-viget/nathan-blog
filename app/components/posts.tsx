@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import Link from "next/link";
 import { getBlogPosts } from "app/utils/utils";
 import { TreeRings } from "./tree-rings";

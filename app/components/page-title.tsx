@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 /** Page title on its own, with no image or landscape behind it */
 export function PageTitle({

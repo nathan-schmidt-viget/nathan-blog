@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import CurrentYear from "./current-year";
 
 function ArrowIcon(): JSX.Element {

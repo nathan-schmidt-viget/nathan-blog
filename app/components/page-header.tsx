@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 import { Landscape } from "./landscape";
 
 /** Page title set in the sky, above the treeline */

@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Board } from "./board";
 import { explorations } from "../explorations/explorations";
 

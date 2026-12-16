@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import Image, { type StaticImageData } from "next/image";
 
 import adCouncilLogo from "app/assets/images/logos/ad-council-logo.webp";

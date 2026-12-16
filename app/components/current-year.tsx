@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type JSX } from "react";
 
 // Pages are statically rendered, so `buildYear` is frozen at deploy time.
 // Start from it to match the server HTML, then correct it in the browser.
