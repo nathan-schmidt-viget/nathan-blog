@@ -4,14 +4,27 @@ import { useEffect, useRef, type JSX } from "react";
 import { GroundEdge } from "./ground-edge";
 import { TimePicker } from "./time-picker";
 
+/*
+ * The still image's width, from `--photo-width` and `--landscape-height` in
+ * global.css. On 3x phones the band claims to be narrower, as 2x is sharp enough.
+ */
+const BAND_SIZES =
+  "(max-width: 700px) and (min-resolution: 2.5dppx) 510px, max(758px, 107vw)";
+const SUMMIT_SIZES = "max(1365px, 152vw)";
+
 /**
  * A panorama rebuilt as a 3D scene. The still image is what visitors see until
  * WebGL is ready, and all they see with reduced motion on.
  *
  * Goes inside a `.sky`, which sets its height: a short band of treeline, or
- * the full view with `.sky-summit`.
+ * the full view with `.sky-summit`, which needs the `summit` prop here too so
+ * the browser picks a large enough image.
  */
-export function Landscape(): JSX.Element {
+export function Landscape({
+  summit = false,
+}: {
+  summit?: boolean;
+}): JSX.Element {
   const frameRef = useRef<HTMLDivElement>(null);
   const posterRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,8 +46,11 @@ export function Landscape(): JSX.Element {
       if (reducedMotion.matches) return;
 
       import("./landscape-scene")
-        .then(({ createScene }) => createScene({ frame, poster, canvas }))
-        .then((cleanup) => {
+        .then(async ({ createScene }) => {
+          // Scenes share the canvas, so one that's already been replaced (as
+          // when React mounts twice in development) mustn't touch it
+          if (current !== run) return;
+          const cleanup = await createScene({ frame, poster, canvas });
           if (current === run) dispose = cleanup;
           else cleanup();
         })
@@ -62,7 +78,14 @@ export function Landscape(): JSX.Element {
       >
         <div className='landscape-moon' />
         <div ref={posterRef} className='landscape-photo'>
-          <img src='/landscape/poster.webp' alt='' width={2048} height={466} />
+          <img
+            sizes={summit ? SUMMIT_SIZES : BAND_SIZES}
+            srcSet='/landscape/poster-1024.webp 1024w, /landscape/poster-1536.webp 1536w, /landscape/poster.webp 2048w'
+            src='/landscape/poster.webp'
+            alt=''
+            width={2048}
+            height={466}
+          />
         </div>
         <canvas
           ref={canvasRef}

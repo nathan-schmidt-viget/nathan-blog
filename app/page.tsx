@@ -62,7 +62,7 @@ export default function Page(): JSX.Element {
             Senior UI Web Developer
           </p>
         </div>
-        <Landscape />
+        <Landscape summit />
       </div>
       <div className='max-w-5xl mx-auto px-6'>
         <section className='max-w-3xl pt-8 pb-16 sm:pt-12 sm:pb-24 text-lg sm:text-xl leading-relaxed'>
