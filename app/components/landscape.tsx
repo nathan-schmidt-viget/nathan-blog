@@ -12,6 +12,29 @@ const BAND_SIZES =
   "(max-width: 700px) and (min-resolution: 2.5dppx) 510px, max(758px, 107vw)";
 const SUMMIT_SIZES = "max(1365px, 152vw)";
 
+const posterSrcSet = (format: "avif" | "webp") =>
+  `/landscape/poster-1024.${format} 1024w, /landscape/poster-1536.${format} 1536w, /landscape/poster.${format} 2048w`;
+
+/**
+ * Resolves once the page has loaded and the browser is idle, so the 3D scene's
+ * downloads don't compete with the still image.
+ */
+async function pageSettled(): Promise<void> {
+  if (document.readyState !== "complete") {
+    await new Promise((resolve) =>
+      window.addEventListener("load", resolve, { once: true })
+    );
+  }
+  await new Promise<void>((resolve) => {
+    // Older versions of Safari don't have requestIdleCallback
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(() => resolve(), { timeout: 2000 });
+    } else {
+      setTimeout(resolve, 200);
+    }
+  });
+}
+
 /**
  * A panorama rebuilt as a 3D scene. The still image is what visitors see until
  * WebGL is ready, and all they see with reduced motion on.
@@ -25,6 +48,7 @@ export function Landscape({
 }: {
   summit?: boolean;
 }): JSX.Element {
+  const sizes = summit ? SUMMIT_SIZES : BAND_SIZES;
   const frameRef = useRef<HTMLDivElement>(null);
   const posterRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -45,8 +69,10 @@ export function Landscape({
       dispose = undefined;
       if (reducedMotion.matches) return;
 
-      import("./landscape-scene")
-        .then(async ({ createScene }) => {
+      pageSettled()
+        .then(async () => {
+          if (current !== run) return;
+          const { createScene } = await import("./landscape-scene");
           // Scenes share the canvas, so one that's already been replaced (as
           // when React mounts twice in development) mustn't touch it
           if (current !== run) return;
@@ -78,14 +104,18 @@ export function Landscape({
       >
         <div className='landscape-moon' />
         <div ref={posterRef} className='landscape-photo'>
-          <img
-            sizes={summit ? SUMMIT_SIZES : BAND_SIZES}
-            srcSet='/landscape/poster-1024.webp 1024w, /landscape/poster-1536.webp 1536w, /landscape/poster.webp 2048w'
-            src='/landscape/poster.webp'
-            alt=''
-            width={2048}
-            height={466}
-          />
+          <picture>
+            <source type='image/avif' sizes={sizes} srcSet={posterSrcSet("avif")} />
+            <img
+              sizes={sizes}
+              srcSet={posterSrcSet("webp")}
+              src='/landscape/poster.webp'
+              alt=''
+              width={2048}
+              height={466}
+              fetchPriority='high'
+            />
+          </picture>
         </div>
         <canvas
           ref={canvasRef}

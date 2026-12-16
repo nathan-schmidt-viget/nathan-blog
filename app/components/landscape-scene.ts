@@ -161,7 +161,7 @@ export async function createScene({
   let textures: Texture[];
   try {
     textures = await Promise.all(
-      [`mountains-${width}.webp`, `trees-${width}.webp`, "depth.png"].map(
+      [`mountains-${width}.webp`, `trees-${width}.webp`, "depth.webp"].map(
         (file) => loader.loadAsync(`/landscape/${file}`)
       )
     );

@@ -15,7 +15,7 @@ export default function About(): JSX.Element {
           alt='Nathan Schmidt'
           placeholder='blur'
           fill
-          sizes='14rem'
+          sizes='13.375rem'
           className='object-cover'
         />
       </div>
