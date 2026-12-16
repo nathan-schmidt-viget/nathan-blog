@@ -11,7 +11,8 @@ export type Exploration = {
  * To add an exploration, add an entry here.
  *
  * To host one on this site, create app/explorations/my-thing/page.tsx
- * and use "/explorations/my-thing" as the url.
+ * and use "/explorations/my-thing" as the url. For a standalone HTML file,
+ * use public/explorations/my-thing.html and "/explorations/my-thing.html".
  */
 export const explorations: Exploration[] = [
   {
@@ -20,5 +21,12 @@ export const explorations: Exploration[] = [
       "Motion demos built twice: Claude on its own vs. Claude with Rive and Spline.",
     date: "2026-12-15",
     url: "https://claude-motion-exploration.vercel.app/",
+	},
+	  {
+    title: "Interactive Particles",
+    summary:
+      "A three.js demo that rebuilds images out of thousands of drifting particles. Morph between shapes or drop in your own PNG.",
+    date: "2025-12-16",
+    url: "/explorations/interactive-particles.html",
   },
 ];
