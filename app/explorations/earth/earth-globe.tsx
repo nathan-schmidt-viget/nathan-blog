@@ -89,6 +89,9 @@ export function EarthGlobe(): JSX.Element {
         <button type='button' data-el='reset'>
           Sunrise view
         </button>
+        <button type='button' data-el='find'>
+          Find me
+        </button>
         <button type='button' data-el='orbit' aria-pressed='false'>
           Auto-orbit
         </button>

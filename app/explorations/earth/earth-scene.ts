@@ -4,7 +4,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
-  Clock,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -25,13 +24,15 @@ import {
   SRGBColorSpace,
   Texture,
   TextureLoader,
+  Timer,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { VisitorLocation } from "app/api/location/route";
 import type { WeatherGrid } from "app/api/weather/route";
+
+type LatLon = { lat: number; lon: number };
 
 const TEXTURES = "/explorations/earth";
 const DEG = Math.PI / 180;
@@ -197,6 +198,7 @@ export function createEarth(root: HTMLElement): () => void {
     plot: el<HTMLButtonElement>("plot"),
     sample: el<HTMLButtonElement>("sample"),
     clear: el<HTMLButtonElement>("clear"),
+    find: el<HTMLButtonElement>("find"),
   };
   const press = (b: HTMLButtonElement, on: boolean) => b.setAttribute("aria-pressed", String(on));
 
@@ -464,7 +466,6 @@ export function createEarth(root: HTMLElement): () => void {
     controls.update();
   };
   sunriseView();
-  const sunriseAt = camera.position.clone();
 
   // Off by default: spinning moves the planet away from the weather's daylight
   let spin = false;
@@ -692,7 +693,13 @@ export function createEarth(root: HTMLElement): () => void {
 
   // --- A pin where the visitor is, kept apart from the plotted points
   let you: Point | null = null;
-  function addYou(at: NonNullable<VisitorLocation>) {
+  function placeYou(at: LatLon) {
+    if (you) {
+      earth.remove(you.head!, you.ring!);
+      (you.head!.material as MeshBasicMaterial).dispose();
+      you.ring!.material.dispose();
+      you.label!.remove();
+    }
     const n = latLonToVector(at.lat, at.lon, 1);
     const head = new Mesh(headGeo, new MeshBasicMaterial({ color: 0x8fd3ff }));
     head.scale.setScalar(1.3);
@@ -704,32 +711,84 @@ export function createEarth(root: HTMLElement): () => void {
     earth.add(head, ring);
     const label = document.createElement("div");
     label.className = "earth-label earth-label-you";
-    label.textContent = at.city ? `You're here · ${at.city}` : "You're here";
+    label.textContent = "You're here";
     labelsEl.appendChild(label);
     you = { name: label.textContent, lat: at.lat, lon: at.lon, val: null, head, ring, label, phase: 0 };
   }
 
-  // --- Start at sunrise, then turn to face the visitor once the planet's drawn
-  Promise.all([
-    fetch("/api/location", { signal }).then((r) => (r.ok ? (r.json() as Promise<VisitorLocation>) : null)),
-    texturesLoaded,
-  ])
-    .then(async ([home]) => {
-      if (!home) return; // no geolocation, as in local development
-      addYou(home);
-      await new Promise((r) => setTimeout(r, 1200));
-      // Skip it if they've already started looking around
-      if (signal.aborted || fly || camera.position.distanceTo(sunriseAt) > 0.01) return;
-      const at = () => earth.localToWorld(latLonToVector(home.lat, home.lon, 1));
-      if (reducedMotion) {
-        camera.position.copy(at().normalize().multiplyScalar(camera.position.length()));
-      } else {
-        flyAlong(at, 3.2);
-      }
-    })
-    .catch((e) => {
-      if (!signal.aborted) console.error(e);
-    });
+  /**
+   * Ask the browser where the visitor is, pin it, and turn to face it. On load
+   * the turn is skipped if they've grabbed the globe while the browser asked;
+   * the button always turns.
+   */
+  const findLabel = buttons.find.textContent;
+  let grabbed = false;
+  controls.addEventListener("start", () => (grabbed = true));
+  function findMe(fromClick: boolean) {
+    grabbed = false;
+    if (!("geolocation" in navigator)) {
+      buttons.find.hidden = true;
+      return;
+    }
+    buttons.find.disabled = true;
+    buttons.find.textContent = "Locating…";
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        if (signal.aborted) return;
+        buttons.find.disabled = false;
+        buttons.find.textContent = findLabel;
+        buttons.find.removeAttribute("title");
+        const home = { lat: coords.latitude, lon: coords.longitude };
+        await texturesLoaded;
+        if (signal.aborted) return;
+        placeYou(home);
+        if (signal.aborted || (!fromClick && grabbed)) return;
+        const at = () => earth.localToWorld(latLonToVector(home.lat, home.lon, 1));
+        if (reducedMotion) {
+          fly = null;
+          camera.position.copy(at().normalize().multiplyScalar(camera.position.length()));
+        } else {
+          flyAlong(at, fromClick ? 1.8 : 3.2);
+        }
+      },
+      (err) => {
+        if (signal.aborted) return;
+        console.warn("Geolocation failed:", err.code, err.message);
+        buttons.find.disabled = false;
+        if (err.code === err.PERMISSION_DENIED) {
+          buttons.find.textContent = "Location blocked";
+          buttons.find.title = "Allow location for this site in your browser's site settings, then try again.";
+        } else if (err.code === err.POSITION_UNAVAILABLE) {
+          buttons.find.textContent = "Location unavailable";
+          buttons.find.title =
+            "Your device couldn't find a position. On a Mac, check that your browser is allowed in System Settings › Privacy & Security › Location Services.";
+        } else {
+          buttons.find.textContent = "Couldn't find you";
+          buttons.find.title = "The request timed out. Try again.";
+        }
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 }
+    );
+  }
+  buttons.find.addEventListener("click", () => findMe(true), { signal });
+
+  // Ask on load unless they've already said no; the button is there to retry
+  const askOnLoad = () => !signal.aborted && findMe(false);
+  if (navigator.permissions) {
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((status) => {
+        if (status.state === "denied") {
+          buttons.find.textContent = "Location blocked";
+          buttons.find.title = "Allow location for this site in your browser's site settings, then try again.";
+        } else {
+          askOnLoad();
+        }
+      })
+      .catch(askOnLoad);
+  } else {
+    askOnLoad();
+  }
 
   // --- Weather layers, filled in once /api/weather answers
   let weather: WeatherGrid | null = null;
@@ -972,15 +1031,17 @@ export function createEarth(root: HTMLElement): () => void {
     }
   }
 
-  const clock = new Clock();
-  renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.1);
+  const timer = new Timer();
+  timer.connect(document); // Pauses while the tab is hidden, so there's no jump on return
+  renderer.setAnimationLoop((time) => {
+    timer.update(time);
+    const dt = Math.min(timer.getDelta(), 0.1);
     if (spin) {
       earth.rotation.y += dt * 0.035;
       clouds.rotation.y += dt * 0.045;
     }
     if (windMesh.visible && !reducedMotion) stepWind();
-    updateMarkers(clock.elapsedTime, dt);
+    updateMarkers(timer.getElapsed(), dt);
     controls.update();
     renderer.render(scene, camera);
   });
@@ -989,6 +1050,7 @@ export function createEarth(root: HTMLElement): () => void {
     abort.abort();
     ro.disconnect();
     renderer.setAnimationLoop(null);
+    timer.dispose();
     controls.dispose();
     clearMarkers();
     scene.traverse((o) => {
