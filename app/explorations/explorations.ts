@@ -16,6 +16,13 @@ export type Exploration = {
  */
 export const explorations: Exploration[] = [
   {
+    title: "Earth",
+    summary:
+      "A three.js globe with the sun rising behind it, live wind and temperature from Open-Meteo, and locations you can plot.",
+    date: "2026-12-17",
+    url: "/explorations/earth",
+  },
+  {
     title: "Motion Exploration",
     summary:
       "Motion demos built twice: Claude on its own vs. Claude with Rive and Spline.",
