@@ -34,6 +34,12 @@ import type { WeatherGrid } from "app/api/weather/route";
 
 type LatLon = { lat: number; lon: number };
 
+/** Ease in and out, for camera flights and planet turns */
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+/** An angle brought into −π…π, for turning the short way round */
+const wrapAngle = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+
 const TEXTURES = "/explorations/earth";
 const DEG = Math.PI / 180;
 const SUN_DIST = 900;
@@ -484,6 +490,7 @@ export function createEarth(root: HTMLElement): () => void {
     () => {
       spin = !spin;
       press(buttons.spin, spin);
+      turning = null;
       // Stopping returns to the daylight of the weather's time
       if (!spin) earth.rotation.y = clouds.rotation.y = 0;
     },
@@ -674,10 +681,10 @@ export function createEarth(root: HTMLElement): () => void {
   );
 
   // --- Fly the camera to a point on the globe, along the sphere around it
-  type Flight = { to: () => Vector3; from: Vector3; t: number; secs: number };
+  type Flight = { to: () => Vector3; from: Vector3; t: number; secs: number; aroundAxis: boolean };
   let fly: Flight | null = null;
-  const flyAlong = (to: () => Vector3, secs = 1.4) => {
-    fly = { to, from: camera.position.clone().normalize(), t: 0, secs };
+  const flyAlong = (to: () => Vector3, secs = 1.4, aroundAxis = false) => {
+    fly = { to, from: camera.position.clone().normalize(), t: 0, secs, aroundAxis };
   };
   function flyTo(p: Point) {
     flyAlong(() => p.head!.getWorldPosition(new Vector3()));
@@ -687,9 +694,25 @@ export function createEarth(root: HTMLElement): () => void {
     press(buttons.orbit, false);
   }
 
+  // --- Turn the planet on its axis, clouds along with it (Spin Earth's undo)
+  type Turn = { from: number; clouds: number; by: number; t: number; secs: number };
+  let turning: Turn | null = null;
+  const spinBy = (by: number, secs: number) => {
+    turning = { from: earth.rotation.y, clouds: clouds.rotation.y, by, t: 0, secs };
+  };
+  function stepTurn(dt: number) {
+    if (!turning) return;
+    turning.t = Math.min(turning.t + dt / turning.secs, 1);
+    const turned = turning.by * easeInOut(turning.t);
+    earth.rotation.y = turning.from + turned;
+    clouds.rotation.y = turning.clouds + turned;
+    if (turning.t >= 1) turning = null;
+  }
+
   // Grabbing the globe or asking for the sunrise view takes over from a flight
   controls.addEventListener("start", () => (fly = null));
   buttons.reset.addEventListener("click", () => (fly = null), { signal });
+
 
   // --- A pin where the visitor is, kept apart from the plotted points
   let you: Point | null = null;
@@ -743,12 +766,24 @@ export function createEarth(root: HTMLElement): () => void {
         if (signal.aborted) return;
         placeYou(home);
         if (signal.aborted || (!fromClick && grabbed)) return;
-        const at = () => earth.localToWorld(latLonToVector(home.lat, home.lon, 1));
+        // Stop other motion. The planet keeps the orientation the weather's
+        // time gives it, so day and night over them are right; the camera
+        // goes round the planet's axis instead, which reads as Earth turning.
+        spin = false;
+        press(buttons.spin, false);
+        controls.autoRotate = false;
+        press(buttons.orbit, false);
+        const secs = reducedMotion ? 1e-3 : fromClick ? 2.2 : 3.2;
+        const back = wrapAngle(-earth.rotation.y); // undo any Spin Earth turn
+        if (Math.abs(back) > 1e-4) spinBy(back, secs);
+        // Where they'll be with the planet in its daylight orientation;
+        // read each frame so a later weather time is followed
+        const at = () => latLonToVector(home.lat, home.lon, 1).applyQuaternion(earthGroup.quaternion);
         if (reducedMotion) {
           fly = null;
-          camera.position.copy(at().normalize().multiplyScalar(camera.position.length()));
+          camera.position.copy(at()).multiplyScalar(camera.position.length());
         } else {
-          flyAlong(at, fromClick ? 1.8 : 3.2);
+          flyAlong(at, secs, true);
         }
       },
       (err) => {
@@ -1001,15 +1036,37 @@ export function createEarth(root: HTMLElement): () => void {
   const toCamera = new Vector3();
   const turn = new Quaternion();
   const noTurn = new Quaternion();
+  const axis = new Vector3();
+  const e1 = new Vector3();
+  const e2 = new Vector3();
   function updateMarkers(time: number, dt: number) {
     if (fly) {
       fly.t = Math.min(fly.t + dt / fly.secs, 1);
-      const e = fly.t < 0.5 ? 2 * fly.t * fly.t : 1 - (-2 * fly.t + 2) ** 2 / 2;
-      // Slerp rather than lerp, so a target on the far side doesn't cut through the planet
-      turn.setFromUnitVectors(fly.from, fly.to().normalize());
-      turn.slerpQuaternions(noTurn, turn, e);
+      const e = easeInOut(fly.t);
       const dist = camera.position.length();
-      camera.position.copy(fly.from).applyQuaternion(turn).multiplyScalar(dist);
+      const to = fly.to().normalize();
+      // Round the axis: swing in longitude and tilt in latitude together
+      axis.copy(UP).applyQuaternion(earthGroup.quaternion);
+      e1.copy(fly.from).projectOnPlane(axis);
+      if (fly.aroundAxis && e1.lengthSq() > 1e-6) {
+        e1.normalize();
+        e2.crossVectors(axis, e1);
+        const fromLat = Math.asin(Math.min(1, Math.max(-1, fly.from.dot(axis))));
+        const toLat = Math.asin(Math.min(1, Math.max(-1, to.dot(axis))));
+        const lon = Math.atan2(to.dot(e2), to.dot(e1)) * e; // the short way round
+        const lat = fromLat + (toLat - fromLat) * e;
+        camera.position
+          .copy(e1)
+          .multiplyScalar(Math.cos(lon) * Math.cos(lat))
+          .addScaledVector(e2, Math.sin(lon) * Math.cos(lat))
+          .addScaledVector(axis, Math.sin(lat))
+          .multiplyScalar(dist);
+      } else {
+        // Slerp rather than lerp, so a target on the far side doesn't cut through the planet
+        turn.setFromUnitVectors(fly.from, to);
+        turn.slerpQuaternions(noTurn, turn, e);
+        camera.position.copy(fly.from).applyQuaternion(turn).multiplyScalar(dist);
+      }
       if (fly.t >= 1) fly = null;
     }
     const w = root.clientWidth;
@@ -1040,6 +1097,7 @@ export function createEarth(root: HTMLElement): () => void {
       earth.rotation.y += dt * 0.035;
       clouds.rotation.y += dt * 0.045;
     }
+    stepTurn(dt);
     if (windMesh.visible && !reducedMotion) stepWind();
     updateMarkers(timer.getElapsed(), dt);
     controls.update();
